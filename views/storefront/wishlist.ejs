@@ -1,0 +1,23 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <h1 class="font-serif text-3xl font-semibold text-ink">Your wishlist</h1>
+
+  <% if (!items || items.length === 0) { %>
+    <div class="card mt-8 flex flex-col items-center justify-center py-20 text-center">
+      <p class="text-lg font-semibold text-ink">Your wishlist is empty</p>
+      <p class="mt-1 text-ink-soft">Save products you love to find them again later.</p>
+      <a href="/products" class="btn-primary mt-5">Browse products</a>
+    </div>
+  <% } else { %>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <% items.forEach(function (item) { %>
+        <div class="flex flex-col gap-2">
+          <%- include('../partials/product-card', { product: item.product }) %>
+          <form action="/wishlist/<%= item.product.id %>/remove" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn-outline w-full text-sm text-red-600 hover:border-red-300 hover:text-red-700">Remove</button>
+          </form>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</section>

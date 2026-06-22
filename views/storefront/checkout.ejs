@@ -1,0 +1,114 @@
+<% var v = values || {}; var e = errors || {}; %>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <h1 class="font-serif text-3xl font-semibold text-ink">Checkout</h1>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+    <form action="/checkout" method="post" class="space-y-8">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <fieldset class="card space-y-4 p-6">
+        <legend class="font-semibold text-ink">Shipping address</legend>
+        <div>
+          <label class="label" for="fullName">Full name</label>
+          <input id="fullName" type="text" name="fullName" value="<%= v.fullName || '' %>" autocomplete="name" class="input" required />
+          <% if (e.fullName) { %><p class="field-error"><%= e.fullName %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="line1">Address line 1</label>
+          <input id="line1" type="text" name="line1" value="<%= v.line1 || '' %>" autocomplete="address-line1" class="input" required />
+          <% if (e.line1) { %><p class="field-error"><%= e.line1 %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="line2">Address line 2 <span class="text-ink-soft">(optional)</span></label>
+          <input id="line2" type="text" name="line2" value="<%= v.line2 || '' %>" autocomplete="address-line2" class="input" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="city">City</label>
+            <input id="city" type="text" name="city" value="<%= v.city || '' %>" autocomplete="address-level2" class="input" required />
+            <% if (e.city) { %><p class="field-error"><%= e.city %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="state">County / State</label>
+            <input id="state" type="text" name="state" value="<%= v.state || '' %>" autocomplete="address-level1" class="input" />
+            <% if (e.state) { %><p class="field-error"><%= e.state %></p><% } %>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="postalCode">Postcode</label>
+            <input id="postalCode" type="text" name="postalCode" value="<%= v.postalCode || '' %>" autocomplete="postal-code" class="input" required />
+            <% if (e.postalCode) { %><p class="field-error"><%= e.postalCode %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="country">Country</label>
+            <input id="country" type="text" name="country" value="<%= v.country || 'United Kingdom' %>" autocomplete="country-name" class="input" required />
+            <% if (e.country) { %><p class="field-error"><%= e.country %></p><% } %>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="phone">Phone</label>
+          <input id="phone" type="tel" name="phone" value="<%= v.phone || '' %>" autocomplete="tel" class="input" />
+          <% if (e.phone) { %><p class="field-error"><%= e.phone %></p><% } %>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-ink">
+          <input type="checkbox" name="saveAddress" value="true" <%= v.saveAddress ? 'checked' : '' %> class="rounded border-stone-300 text-brand-600 focus:ring-brand-500" />
+          Save this address for next time
+        </label>
+      </fieldset>
+
+      <fieldset class="card space-y-4 p-6">
+        <legend class="font-semibold text-ink">Payment details</legend>
+        <p class="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">Test card: 4242 4242 4242 4242 — use 4000 0000 0000 0002 to simulate a decline.</p>
+        <div>
+          <label class="label" for="cardNumber">Card number</label>
+          <input id="cardNumber" type="text" inputmode="numeric" name="cardNumber" value="<%= v.cardNumber || '' %>" autocomplete="cc-number" placeholder="4242 4242 4242 4242" class="input" required />
+          <% if (e.cardNumber) { %><p class="field-error"><%= e.cardNumber %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="cardName">Name on card</label>
+          <input id="cardName" type="text" name="cardName" value="<%= v.cardName || '' %>" autocomplete="cc-name" class="input" required />
+          <% if (e.cardName) { %><p class="field-error"><%= e.cardName %></p><% } %>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="cardExpiry">Expiry (MM/YY)</label>
+            <input id="cardExpiry" type="text" inputmode="numeric" name="cardExpiry" value="<%= v.cardExpiry || '' %>" autocomplete="cc-exp" placeholder="MM/YY" class="input" required />
+            <% if (e.cardExpiry) { %><p class="field-error"><%= e.cardExpiry %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="cardCvc">CVC</label>
+            <input id="cardCvc" type="text" inputmode="numeric" name="cardCvc" value="<%= v.cardCvc || '' %>" autocomplete="cc-csc" placeholder="123" class="input" required />
+            <% if (e.cardCvc) { %><p class="field-error"><%= e.cardCvc %></p><% } %>
+          </div>
+        </div>
+      </fieldset>
+
+      <% if (e.general) { %><p class="field-error"><%= e.general %></p><% } %>
+      <button type="submit" class="btn-primary w-full">Pay <%= formatMoney(totals.total) %></button>
+    </form>
+
+    <aside>
+      <div class="card sticky top-24 space-y-4 p-6">
+        <h2 class="text-lg font-semibold text-ink">Order summary</h2>
+        <ul class="space-y-3 text-sm">
+          <% (cart && cart.items ? cart.items : []).forEach(function (item) { %>
+            <li class="flex justify-between gap-2">
+              <span class="text-ink-soft"><%= item.product.name %> <span class="text-stone-400">× <%= item.quantity %></span></span>
+              <span class="font-medium text-ink"><%= formatMoney(item.product.price * item.quantity) %></span>
+            </li>
+          <% }); %>
+        </ul>
+        <dl class="space-y-2 border-t border-stone-200 pt-3 text-sm">
+          <div class="flex justify-between"><dt class="text-ink-soft">Subtotal</dt><dd class="font-medium text-ink"><%= formatMoney(totals.subtotal) %></dd></div>
+          <% if (totals.discountAmount && totals.discountAmount > 0) { %>
+            <div class="flex justify-between text-green-600"><dt>Discount<%= appliedCode ? ' (' + appliedCode + ')' : '' %></dt><dd>−<%= formatMoney(totals.discountAmount) %></dd></div>
+          <% } %>
+          <div class="flex justify-between"><dt class="text-ink-soft">Shipping</dt><dd class="font-medium text-ink"><%= totals.shippingAmount === 0 ? 'FREE' : formatMoney(totals.shippingAmount) %></dd></div>
+          <div class="flex justify-between"><dt class="text-ink-soft">VAT</dt><dd class="font-medium text-ink"><%= formatMoney(totals.taxAmount) %></dd></div>
+          <div class="flex justify-between border-t border-stone-200 pt-2 text-base"><dt class="font-semibold text-ink">Total</dt><dd class="font-bold text-ink"><%= formatMoney(totals.total) %></dd></div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+</section>

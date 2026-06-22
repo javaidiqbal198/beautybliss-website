@@ -1,0 +1,75 @@
+<%
+  var e = errors || {};
+  var navItems = [
+    ['/account', 'Dashboard'],
+    ['/account/orders', 'Orders'],
+    ['/account/addresses', 'Addresses'],
+    ['/account/profile', 'Profile'],
+    ['/wishlist', 'Wishlist'],
+  ];
+%>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <h1 class="font-serif text-3xl font-semibold text-ink">My account</h1>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
+    <nav aria-label="Account navigation">
+      <ul class="space-y-1">
+        <% navItems.forEach(function (n) { %>
+          <li><a href="<%= n[0] %>" class="block rounded-lg px-3 py-2 text-sm font-medium <%= currentUrl === n[0] ? 'bg-brand-50 text-brand-700' : 'text-ink-soft hover:bg-stone-100' %>"><%= n[1] %></a></li>
+        <% }); %>
+        <li><a href="/logout" class="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft hover:bg-stone-100">Sign out</a></li>
+      </ul>
+    </nav>
+
+    <div class="max-w-2xl space-y-8">
+      <form action="/account/profile" method="post" class="card space-y-4 p-6">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <h2 class="text-lg font-semibold text-ink">Profile details</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="firstName">First name</label>
+            <input id="firstName" type="text" name="firstName" value="<%= profile.firstName || '' %>" autocomplete="given-name" class="input" required />
+            <% if (e.firstName) { %><p class="field-error"><%= e.firstName %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="lastName">Last name</label>
+            <input id="lastName" type="text" name="lastName" value="<%= profile.lastName || '' %>" autocomplete="family-name" class="input" required />
+            <% if (e.lastName) { %><p class="field-error"><%= e.lastName %></p><% } %>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="email">Email</label>
+          <input id="email" type="email" value="<%= profile.email || '' %>" class="input" disabled />
+          <p class="mt-1 text-xs text-ink-soft">Your email cannot be changed.</p>
+        </div>
+        <div>
+          <label class="label" for="phone">Phone</label>
+          <input id="phone" type="tel" name="phone" value="<%= profile.phone || '' %>" autocomplete="tel" class="input" />
+          <% if (e.phone) { %><p class="field-error"><%= e.phone %></p><% } %>
+        </div>
+        <button type="submit" class="btn-primary">Save changes</button>
+      </form>
+
+      <form action="/account/password" method="post" class="card space-y-4 p-6">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <h2 class="text-lg font-semibold text-ink">Change password</h2>
+        <div>
+          <label class="label" for="currentPassword">Current password</label>
+          <input id="currentPassword" type="password" name="currentPassword" autocomplete="current-password" class="input" required />
+          <% if (e.currentPassword) { %><p class="field-error"><%= e.currentPassword %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="newPassword">New password</label>
+          <input id="newPassword" type="password" name="newPassword" autocomplete="new-password" class="input" required />
+          <% if (e.newPassword) { %><p class="field-error"><%= e.newPassword %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="confirmPassword">Confirm new password</label>
+          <input id="confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" class="input" required />
+          <% if (e.confirmPassword) { %><p class="field-error"><%= e.confirmPassword %></p><% } %>
+        </div>
+        <button type="submit" class="btn-primary">Update password</button>
+      </form>
+    </div>
+  </div>
+</section>

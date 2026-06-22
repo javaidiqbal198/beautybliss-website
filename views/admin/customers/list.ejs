@@ -1,0 +1,40 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-lg font-semibold text-ink">Customers</h2>
+    <form method="GET" action="/admin/customers" class="flex items-center gap-2">
+      <label class="sr-only" for="q">Search customers</label>
+      <input class="input" type="search" id="q" name="q" value="<%= q || '' %>" placeholder="Search name or email…" />
+      <button class="btn-outline" type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="card overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="border-b text-left text-xs uppercase text-ink-soft">
+        <tr>
+          <th class="px-4 py-2 font-medium">Name</th>
+          <th class="px-4 py-2 font-medium">Email</th>
+          <th class="px-4 py-2 text-right font-medium">Orders</th>
+          <th class="px-4 py-2 font-medium">Status</th>
+          <th class="px-4 py-2 font-medium">Joined</th>
+          <th class="px-4 py-2 text-right font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (customers || []).forEach(function (c) { %>
+          <tr class="border-b border-stone-100 last:border-0">
+            <td class="px-4 py-3 font-medium text-ink"><%= c.firstName %> <%= c.lastName %></td>
+            <td class="px-4 py-3 text-ink-soft"><%= c.email %></td>
+            <td class="px-4 py-3 text-right text-ink-soft"><%= c._count ? c._count.orders : 0 %></td>
+            <td class="px-4 py-3"><span class="badge <%= c.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>"><%= c.isActive ? 'Active' : 'Inactive' %></span></td>
+            <td class="px-4 py-3 text-ink-soft"><%= new Date(c.createdAt).toLocaleDateString('en-GB') %></td>
+            <td class="px-4 py-3 text-right"><a href="/admin/customers/<%= c.id %>" class="btn-outline px-2 py-1 text-xs">View</a></td>
+          </tr>
+        <% }); %>
+        <% if (!customers || !customers.length) { %>
+          <tr><td colspan="6" class="px-4 py-6 text-center text-ink-soft">No customers found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

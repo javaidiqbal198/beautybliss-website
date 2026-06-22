@@ -1,0 +1,44 @@
+<%
+  // expects: product (with images[], category?, price, compareAtPrice, ratingAverage, ratingCount, stock)
+  var img = (product.images && product.images[0]) ? product.images[0].url : 'https://placehold.co/600x600/fce7f3/db2777?text=BeautyBliss';
+  var onSale = product.compareAtPrice && product.compareAtPrice > product.price;
+%>
+<article class="card group flex flex-col overflow-hidden">
+  <a href="/products/<%= product.slug %>" class="relative block aspect-square overflow-hidden bg-stone-100">
+    <img src="<%= img %>" alt="<%= product.name %>" loading="lazy"
+      class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+    <% if (onSale) { %>
+      <span class="badge absolute left-3 top-3 bg-brand-600 text-white">Sale</span>
+    <% } %>
+    <% if (product.stock === 0) { %>
+      <span class="badge absolute right-3 top-3 bg-stone-800 text-white">Sold out</span>
+    <% } %>
+  </a>
+  <div class="flex flex-1 flex-col p-4">
+    <% if (product.category && product.category.name) { %>
+      <p class="text-xs uppercase tracking-wide text-ink-soft"><%= product.category.name %></p>
+    <% } else if (product.brand) { %>
+      <p class="text-xs uppercase tracking-wide text-ink-soft"><%= product.brand %></p>
+    <% } %>
+    <h3 class="mt-1 line-clamp-2 text-sm font-semibold text-ink">
+      <a href="/products/<%= product.slug %>" class="hover:text-brand-600"><%= product.name %></a>
+    </h3>
+    <% if (product.ratingCount > 0) { %>
+      <div class="mt-1"><%- include('rating', { average: product.ratingAverage, count: product.ratingCount }) %></div>
+    <% } %>
+    <div class="mt-auto flex items-end justify-between pt-3">
+      <div>
+        <span class="text-base font-bold text-ink"><%= formatMoney(product.price) %></span>
+        <% if (onSale) { %><span class="ml-1 text-xs text-stone-400 line-through"><%= formatMoney(product.compareAtPrice) %></span><% } %>
+      </div>
+      <% if (product.stock > 0) { %>
+        <form action="/cart/add" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="productId" value="<%= product.id %>" />
+          <input type="hidden" name="redirect" value="<%= currentUrl %>" />
+          <button class="btn-primary !px-3 !py-2" type="submit" aria-label="Add <%= product.name %> to basket">Add</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</article>

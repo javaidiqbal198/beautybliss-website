@@ -1,0 +1,29 @@
+<% var v = values || {}; var e = errors || {}; %>
+<section class="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
+  <div class="card p-8">
+    <h1 class="font-serif text-2xl font-semibold text-ink">Sign in</h1>
+    <p class="mt-1 text-sm text-ink-soft">Welcome back to <%= appName %>.</p>
+
+    <% if (e.general) { %><p class="field-error mt-4"><%= e.general %></p><% } %>
+
+    <form action="/login" method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="redirect" value="<%= v.redirect || '' %>" />
+      <div>
+        <label class="label" for="email">Email</label>
+        <input id="email" type="email" name="email" value="<%= v.email || '' %>" autocomplete="email" class="input" required autofocus />
+        <% if (e.email) { %><p class="field-error"><%= e.email %></p><% } %>
+      </div>
+      <div>
+        <label class="label" for="password">Password</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" class="input" required />
+        <% if (e.password) { %><p class="field-error"><%= e.password %></p><% } %>
+      </div>
+      <button type="submit" class="btn-primary w-full">Sign in</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-ink-soft">
+      Don't have an account? <a href="/register<%= v.redirect ? '?redirect=' + encodeURIComponent(v.redirect) : '' %>" class="font-medium text-brand-600 hover:underline">Create one</a>
+    </p>
+  </div>
+</section>

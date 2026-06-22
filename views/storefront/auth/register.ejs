@@ -1,0 +1,50 @@
+<% var v = values || {}; var e = errors || {}; %>
+<section class="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
+  <div class="card p-8">
+    <h1 class="font-serif text-2xl font-semibold text-ink">Create account</h1>
+    <p class="mt-1 text-sm text-ink-soft">Join <%= appName %> and start shopping.</p>
+
+    <% if (e.general) { %><p class="field-error mt-4"><%= e.general %></p><% } %>
+
+    <form action="/register" method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="firstName">First name</label>
+          <input id="firstName" type="text" name="firstName" value="<%= v.firstName || '' %>" autocomplete="given-name" class="input" required />
+          <% if (e.firstName) { %><p class="field-error"><%= e.firstName %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="lastName">Last name</label>
+          <input id="lastName" type="text" name="lastName" value="<%= v.lastName || '' %>" autocomplete="family-name" class="input" required />
+          <% if (e.lastName) { %><p class="field-error"><%= e.lastName %></p><% } %>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="email">Email</label>
+        <input id="email" type="email" name="email" value="<%= v.email || '' %>" autocomplete="email" class="input" required />
+        <% if (e.email) { %><p class="field-error"><%= e.email %></p><% } %>
+      </div>
+      <div>
+        <label class="label" for="phone">Phone <span class="text-ink-soft">(optional)</span></label>
+        <input id="phone" type="tel" name="phone" value="<%= v.phone || '' %>" autocomplete="tel" class="input" />
+        <% if (e.phone) { %><p class="field-error"><%= e.phone %></p><% } %>
+      </div>
+      <div>
+        <label class="label" for="password">Password</label>
+        <input id="password" type="password" name="password" autocomplete="new-password" class="input" required />
+        <% if (e.password) { %><p class="field-error"><%= e.password %></p><% } %>
+      </div>
+      <div>
+        <label class="label" for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" class="input" required />
+        <% if (e.confirmPassword) { %><p class="field-error"><%= e.confirmPassword %></p><% } %>
+      </div>
+      <button type="submit" class="btn-primary w-full">Create account</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-ink-soft">
+      Already have an account? <a href="/login" class="font-medium text-brand-600 hover:underline">Sign in</a>
+    </p>
+  </div>
+</section>

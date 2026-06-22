@@ -1,0 +1,31 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <header class="mb-8">
+    <h1 class="font-serif text-3xl font-semibold text-ink">Shop by category</h1>
+    <p class="mt-2 text-ink-soft">Explore our full range of beauty collections.</p>
+  </header>
+
+  <% if (!categories || categories.length === 0) { %>
+    <div class="card flex flex-col items-center justify-center py-20 text-center">
+      <p class="text-lg font-semibold text-ink">No categories available</p>
+      <a href="/products" class="btn-primary mt-5">Browse all products</a>
+    </div>
+  <% } else { %>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <% categories.forEach(function (cat) { %>
+        <a href="/products?category=<%= cat.slug %>" class="card group block overflow-hidden">
+          <div class="aspect-[4/3] overflow-hidden bg-stone-100">
+            <img src="<%= cat.imageUrl || 'https://placehold.co/600x450/fce7f3/db2777?text=' + encodeURIComponent(cat.name) %>" alt="<%= cat.name %>" loading="lazy"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+          </div>
+          <div class="p-4">
+            <h2 class="text-lg font-semibold text-ink group-hover:text-brand-600"><%= cat.name %></h2>
+            <% if (cat._count && cat._count.products !== undefined) { %>
+              <p class="mt-1 text-sm text-ink-soft"><%= cat._count.products %> product<%= cat._count.products === 1 ? '' : 's' %></p>
+            <% } %>
+            <% if (cat.description) { %><p class="mt-2 line-clamp-2 text-sm text-ink-soft"><%= cat.description %></p><% } %>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+</section>

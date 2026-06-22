@@ -1,0 +1,183 @@
+<%
+  var imgs = (product.images && product.images.length) ? product.images : [{ url: 'https://placehold.co/800x800/fce7f3/db2777?text=BeautyBliss', alt: product.name }];
+  var onSale = product.compareAtPrice && product.compareAtPrice > product.price;
+  var maxStar = 0;
+  (ratingBreakdown || []).forEach(function (b) { if (b.count > maxStar) maxStar = b.count; });
+%>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-1">
+      <li><a href="/" class="hover:text-brand-600">Home</a></li>
+      <% if (product.category) { %>
+        <li aria-hidden="true">/</li>
+        <li><a href="/products?category=<%= product.category.slug %>" class="hover:text-brand-600"><%= product.category.name %></a></li>
+      <% } %>
+      <li aria-hidden="true">/</li>
+      <li class="text-ink"><%= product.name %></li>
+    </ol>
+  </nav>
+
+  <div class="grid gap-10 lg:grid-cols-2">
+    <div>
+      <div class="card aspect-square overflow-hidden bg-stone-100">
+        <img data-gallery-main src="<%= imgs[0].url %>" alt="<%= imgs[0].alt || product.name %>" class="h-full w-full object-cover" />
+      </div>
+      <% if (imgs.length > 1) { %>
+        <div class="mt-4 grid grid-cols-5 gap-3">
+          <% imgs.forEach(function (im, i) { %>
+            <button type="button" data-gallery-thumb data-full="<%= im.url %>" class="aspect-square overflow-hidden rounded-lg border border-stone-200 bg-stone-100 <%= i === 0 ? 'ring-2 ring-brand-500' : '' %>" aria-label="View image <%= i + 1 %>">
+              <img src="<%= im.url %>" alt="<%= im.alt || product.name %>" class="h-full w-full object-cover" />
+            </button>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <div>
+      <% if (product.brand) { %><p class="text-sm uppercase tracking-wide text-ink-soft"><%= product.brand %></p><% } %>
+      <h1 class="mt-1 font-serif text-3xl font-semibold text-ink"><%= product.name %></h1>
+      <% if (product.ratingCount > 0) { %>
+        <div class="mt-3"><a href="#reviews" class="inline-block"><%- include('../../partials/rating', { average: product.ratingAverage, count: product.ratingCount }) %></a></div>
+      <% } %>
+
+      <div class="mt-4 flex items-end gap-3">
+        <span class="text-3xl font-bold text-ink"><%= formatMoney(product.price) %></span>
+        <% if (onSale) { %>
+          <span class="text-lg text-stone-400 line-through"><%= formatMoney(product.compareAtPrice) %></span>
+          <span class="badge bg-brand-600 text-white">Sale</span>
+        <% } %>
+      </div>
+
+      <% if (product.shortDescription) { %><p class="mt-4 text-ink-soft"><%= product.shortDescription %></p><% } %>
+
+      <p class="mt-4 text-sm font-medium">
+        <% if (product.stock === 0) { %>
+          <span class="text-red-600">Sold out</span>
+        <% } else if (product.stock <= 5) { %>
+          <span class="text-amber-600">Only <%= product.stock %> left in stock</span>
+        <% } else { %>
+          <span class="text-green-600">In stock</span>
+        <% } %>
+      </p>
+
+      <form action="/cart/add" method="post" class="mt-6 flex flex-wrap items-center gap-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="productId" value="<%= product.id %>" />
+        <input type="hidden" name="redirect" value="<%= currentUrl %>" />
+        <div data-qty class="flex items-center rounded-lg border border-stone-300">
+          <button type="button" data-qty-btn="-1" class="px-3 py-2 text-lg text-ink-soft hover:text-brand-600" aria-label="Decrease quantity">−</button>
+          <label class="sr-only" for="qty">Quantity</label>
+          <input id="qty" type="number" name="quantity" value="1" min="1" max="<%= product.stock || 1 %>" class="w-14 border-x border-stone-300 py-2 text-center text-sm focus:outline-none" />
+          <button type="button" data-qty-btn="1" class="px-3 py-2 text-lg text-ink-soft hover:text-brand-600" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="submit" class="btn-primary flex-1 sm:flex-none" <%= product.stock === 0 ? 'disabled' : '' %>>Add to basket</button>
+      </form>
+
+      <form action="/wishlist/add" method="post" class="mt-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="productId" value="<%= product.id %>" />
+        <input type="hidden" name="redirect" value="<%= currentUrl %>" />
+        <button type="submit" class="btn-outline w-full sm:w-auto">♥ Add to wishlist</button>
+      </form>
+
+      <dl class="mt-6 border-t border-stone-200 pt-4 text-sm text-ink-soft">
+        <div class="flex gap-2"><dt class="font-medium text-ink">SKU:</dt><dd><%= product.sku %></dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="mt-12 max-w-3xl">
+    <h2 class="font-serif text-2xl font-semibold text-ink">Description</h2>
+    <div class="prose mt-3 text-ink-soft"><%= product.description %></div>
+  </div>
+
+  <section id="reviews" class="mt-12 border-t border-stone-200 pt-10">
+    <h2 class="font-serif text-2xl font-semibold text-ink">Reviews</h2>
+
+    <div class="mt-6 grid gap-10 lg:grid-cols-[300px_1fr]">
+      <div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-4xl font-bold text-ink"><%= (product.ratingAverage || 0).toFixed(1) %></span>
+          <span class="text-ink-soft">/ 5</span>
+        </div>
+        <div class="mt-1"><%- include('../../partials/rating', { average: product.ratingAverage, count: product.ratingCount }) %></div>
+        <div class="mt-4 space-y-2">
+          <% (ratingBreakdown || []).slice().sort(function(a,b){return b.star-a.star;}).forEach(function (b) { %>
+            <div class="flex items-center gap-2 text-sm">
+              <span class="w-10 text-ink-soft"><%= b.star %> star</span>
+              <div class="h-2 flex-1 overflow-hidden rounded-full bg-stone-200">
+                <div class="h-full bg-amber-400" style="width: <%= maxStar ? Math.round((b.count / maxStar) * 100) : 0 %>%"></div>
+              </div>
+              <span class="w-8 text-right text-ink-soft"><%= b.count %></span>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <div>
+        <% if (product.reviews && product.reviews.length) { %>
+          <ul class="space-y-6">
+            <% product.reviews.forEach(function (r) { %>
+              <li class="border-b border-stone-100 pb-6">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700"><%= (r.user && r.user.firstName ? r.user.firstName[0] : '?').toUpperCase() %></span>
+                  <div>
+                    <p class="font-medium text-ink"><%= r.user ? (r.user.firstName + ' ' + (r.user.lastName ? r.user.lastName[0] + '.' : '')) : 'Anonymous' %></p>
+                    <%- include('../../partials/rating', { average: r.rating }) %>
+                  </div>
+                  <time class="ml-auto text-xs text-ink-soft" datetime="<%= r.createdAt %>"><%= new Date(r.createdAt).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) %></time>
+                </div>
+                <% if (r.title) { %><h3 class="mt-3 font-semibold text-ink"><%= r.title %></h3><% } %>
+                <% if (r.body) { %><p class="mt-1 text-ink-soft"><%= r.body %></p><% } %>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p class="text-ink-soft">No reviews yet. Be the first to share your thoughts.</p>
+        <% } %>
+
+        <% if (currentUser) { %>
+          <form action="/reviews" method="post" class="card mt-8 space-y-4 p-6">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="productId" value="<%= product.id %>" />
+            <input type="hidden" name="slug" value="<%= product.slug %>" />
+            <h3 class="font-semibold text-ink">Write a review</h3>
+            <div data-rating-input>
+              <span class="label">Your rating</span>
+              <input type="hidden" name="rating" value="0" />
+              <div class="flex gap-1">
+                <% for (var s = 1; s <= 5; s++) { %>
+                  <button type="button" data-star="<%= s %>" class="text-stone-300 transition hover:text-amber-400" aria-label="<%= s %> star<%= s > 1 ? 's' : '' %>">
+                    <svg class="h-7 w-7" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.446a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.756 1.688-1.54 1.118l-3.366-2.446a1 1 0 0 0-1.176 0l-3.366 2.446c-.783.57-1.838-.196-1.539-1.118l1.286-3.957a1 1 0 0 0-.363-1.118L2.354 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69L9.05 2.927Z"/></svg>
+                  </button>
+                <% } %>
+              </div>
+            </div>
+            <div>
+              <label class="label" for="review-title">Title</label>
+              <input id="review-title" type="text" name="title" class="input" maxlength="120" />
+            </div>
+            <div>
+              <label class="label" for="review-body">Review</label>
+              <textarea id="review-body" name="body" rows="4" class="input"></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Submit review</button>
+          </form>
+        <% } else { %>
+          <p class="mt-8 text-sm text-ink-soft"><a href="/login?redirect=<%= encodeURIComponent(currentUrl) %>#reviews" class="font-medium text-brand-600 hover:underline">Sign in</a> to write a review.</p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <% if (related && related.length) { %>
+    <section class="mt-12 border-t border-stone-200 pt-10">
+      <h2 class="font-serif text-2xl font-semibold text-ink">You may also like</h2>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <% related.forEach(function (p) { %>
+          <%- include('../../partials/product-card', { product: p }) %>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</section>

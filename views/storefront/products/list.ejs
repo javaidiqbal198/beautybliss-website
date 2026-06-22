@@ -1,0 +1,85 @@
+<%
+  var heading = activeCategory ? activeCategory.name : (filters.q ? 'Results for “' + filters.q + '”' : 'Shop all');
+  var sortOptions = [
+    ['newest', 'Newest'],
+    ['price_asc', 'Price: low to high'],
+    ['price_desc', 'Price: high to low'],
+    ['rating', 'Top rated'],
+    ['name_asc', 'Name: A–Z'],
+  ];
+  var curSort = filters.sort || 'newest';
+%>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <header class="mb-8">
+    <h1 class="font-serif text-3xl font-semibold text-ink"><%= heading %></h1>
+    <% if (activeCategory && activeCategory.description) { %>
+      <p class="mt-2 max-w-2xl text-ink-soft"><%= activeCategory.description %></p>
+    <% } %>
+    <p class="mt-1 text-sm text-ink-soft"><%= pagination.total !== undefined ? pagination.total : products.length %> product<%= (pagination.total === 1) ? '' : 's' %></p>
+  </header>
+
+  <div class="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <aside>
+      <form action="/products" method="get" class="card space-y-5 p-5" data-autosubmit-form>
+        <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>" /><% } %>
+
+        <div>
+          <label class="label" for="filter-category">Category</label>
+          <select id="filter-category" name="category" class="input" onchange="this.form.submit()">
+            <option value="">All categories</option>
+            <% categories.forEach(function (cat) { %>
+              <option value="<%= cat.slug %>" <%= filters.category === cat.slug ? 'selected' : '' %>><%= cat.name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <fieldset>
+          <legend class="label">Price (<%= currencySymbol %>)</legend>
+          <div class="flex items-center gap-2">
+            <label class="sr-only" for="filter-min">Minimum price</label>
+            <input id="filter-min" type="number" name="minPrice" min="0" step="1" placeholder="<%= bounds && bounds.min !== undefined ? Math.floor(bounds.min/100) : 0 %>" value="<%= filters.minPrice || '' %>" class="input" />
+            <span class="text-ink-soft">–</span>
+            <label class="sr-only" for="filter-max">Maximum price</label>
+            <input id="filter-max" type="number" name="maxPrice" min="0" step="1" placeholder="<%= bounds && bounds.max !== undefined ? Math.ceil(bounds.max/100) : 0 %>" value="<%= filters.maxPrice || '' %>" class="input" />
+          </div>
+        </fieldset>
+
+        <label class="flex items-center gap-2 text-sm text-ink">
+          <input type="checkbox" name="inStock" value="true" <%= filters.inStock ? 'checked' : '' %> onchange="this.form.submit()" class="rounded border-stone-300 text-brand-600 focus:ring-brand-500" />
+          In stock only
+        </label>
+
+        <div>
+          <label class="label" for="filter-sort">Sort by</label>
+          <select id="filter-sort" name="sort" class="input" onchange="this.form.submit()">
+            <% sortOptions.forEach(function (o) { %>
+              <option value="<%= o[0] %>" <%= curSort === o[0] ? 'selected' : '' %>><%= o[1] %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="submit" class="btn-primary flex-1">Apply</button>
+          <a href="/products<%= filters.q ? '?q=' + encodeURIComponent(filters.q) : '' %>" class="btn-outline">Reset</a>
+        </div>
+      </form>
+    </aside>
+
+    <div>
+      <% if (!products || products.length === 0) { %>
+        <div class="card flex flex-col items-center justify-center py-20 text-center">
+          <p class="text-lg font-semibold text-ink">No products found</p>
+          <p class="mt-1 text-ink-soft">Try adjusting your filters or search terms.</p>
+          <a href="/products" class="btn-primary mt-5">Clear filters</a>
+        </div>
+      <% } else { %>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <% products.forEach(function (p) { %>
+            <%- include('../../partials/product-card', { product: p }) %>
+          <% }); %>
+        </div>
+        <%- include('../../partials/pagination', { pagination: pagination, baseQuery: filters }) %>
+      <% } %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+<%
+  // expects: pagination {page,totalPages,hasPrev,hasNext,prevPage,nextPage}, baseQuery (object)
+  function pageUrl(p) {
+    var params = Object.assign({}, baseQuery || {});
+    params.page = p;
+    var qs = Object.keys(params)
+      .filter(function (k) { return params[k] !== undefined && params[k] !== '' && k !== 'page' || k === 'page'; })
+      .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); })
+      .join('&');
+    return '?' + qs;
+  }
+%>
+<% if (pagination.totalPages > 1) { %>
+  <nav class="mt-10 flex items-center justify-center gap-1" aria-label="Pagination">
+    <% if (pagination.hasPrev) { %>
+      <a href="<%= pageUrl(pagination.prevPage) %>" class="btn-outline !px-3" rel="prev" aria-label="Previous page">&larr;</a>
+    <% } %>
+    <% for (var p = 1; p <= pagination.totalPages; p++) { %>
+      <% if (p === pagination.page) { %>
+        <span class="btn-primary !px-4" aria-current="page"><%= p %></span>
+      <% } else if (Math.abs(p - pagination.page) <= 2 || p === 1 || p === pagination.totalPages) { %>
+        <a href="<%= pageUrl(p) %>" class="btn-outline !px-4"><%= p %></a>
+      <% } else if (Math.abs(p - pagination.page) === 3) { %>
+        <span class="px-1 text-stone-400">…</span>
+      <% } %>
+    <% } %>
+    <% if (pagination.hasNext) { %>
+      <a href="<%= pageUrl(pagination.nextPage) %>" class="btn-outline !px-3" rel="next" aria-label="Next page">&rarr;</a>
+    <% } %>
+  </nav>
+<% } %>

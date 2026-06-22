@@ -1,0 +1,79 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <h1 class="font-serif text-3xl font-semibold text-ink">Your basket</h1>
+
+  <% if (!cart || !cart.items || cart.items.length === 0) { %>
+    <div class="card mt-8 flex flex-col items-center justify-center py-20 text-center">
+      <p class="text-lg font-semibold text-ink">Your basket is empty</p>
+      <p class="mt-1 text-ink-soft">Add a few of your favourites to get started.</p>
+      <a href="/products" class="btn-primary mt-5">Continue shopping</a>
+    </div>
+  <% } else { %>
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div class="space-y-4">
+        <% cart.items.forEach(function (item) {
+          var img = (item.product.images && item.product.images[0]) ? item.product.images[0].url : 'https://placehold.co/200x200/fce7f3/db2777?text=BB';
+        %>
+          <div class="card flex flex-col gap-4 p-4 sm:flex-row">
+            <a href="/products/<%= item.product.slug %>" class="block h-28 w-28 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+              <img src="<%= img %>" alt="<%= item.product.name %>" class="h-full w-full object-cover" />
+            </a>
+            <div class="flex flex-1 flex-col">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <a href="/products/<%= item.product.slug %>" class="font-semibold text-ink hover:text-brand-600"><%= item.product.name %></a>
+                  <p class="mt-1 text-sm text-ink-soft"><%= formatMoney(item.product.price) %> each</p>
+                </div>
+                <p class="text-right font-semibold text-ink"><%= formatMoney(item.product.price * item.quantity) %></p>
+              </div>
+              <div class="mt-auto flex flex-wrap items-center gap-3 pt-3">
+                <form action="/cart/items/<%= item.id %>" method="post" class="flex items-center gap-2">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <label class="sr-only" for="qty-<%= item.id %>">Quantity for <%= item.product.name %></label>
+                  <input id="qty-<%= item.id %>" type="number" name="quantity" value="<%= item.quantity %>" min="1" max="<%= item.product.stock || 99 %>" class="input w-20" />
+                  <button type="submit" class="btn-outline !px-3 !py-2 text-sm">Update</button>
+                </form>
+                <form action="/cart/items/<%= item.id %>/remove" method="post">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn-ghost !px-2 text-sm text-red-600 hover:bg-red-50">Remove</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <aside>
+        <div class="card sticky top-24 space-y-4 p-6">
+          <h2 class="text-lg font-semibold text-ink">Order summary</h2>
+          <dl class="space-y-2 text-sm">
+            <div class="flex justify-between"><dt class="text-ink-soft">Subtotal</dt><dd class="font-medium text-ink"><%= formatMoney(totals.subtotal) %></dd></div>
+            <% if (totals.discountAmount && totals.discountAmount > 0) { %>
+              <div class="flex justify-between text-green-600"><dt>Discount<%= totals.discountCode ? ' (' + totals.discountCode + ')' : '' %></dt><dd>−<%= formatMoney(totals.discountAmount) %></dd></div>
+            <% } %>
+            <div class="flex justify-between"><dt class="text-ink-soft">Shipping</dt><dd class="font-medium text-ink"><%= totals.shippingAmount === 0 ? 'FREE' : formatMoney(totals.shippingAmount) %></dd></div>
+            <div class="flex justify-between"><dt class="text-ink-soft">VAT</dt><dd class="font-medium text-ink"><%= formatMoney(totals.taxAmount) %></dd></div>
+            <div class="flex justify-between border-t border-stone-200 pt-2 text-base"><dt class="font-semibold text-ink">Total</dt><dd class="font-bold text-ink"><%= formatMoney(totals.total) %></dd></div>
+          </dl>
+
+          <% if (appliedCode) { %>
+            <form action="/cart/discount/remove" method="post" class="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <span class="font-medium text-green-700">Code “<%= appliedCode %>” applied</span>
+              <button type="submit" class="text-green-700 underline">Remove</button>
+            </form>
+          <% } else { %>
+            <form action="/cart/discount" method="post" class="flex gap-2">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <label class="sr-only" for="discount-code">Discount code</label>
+              <input id="discount-code" type="text" name="code" placeholder="Discount code" class="input" />
+              <button type="submit" class="btn-outline">Apply</button>
+            </form>
+          <% } %>
+
+          <a href="/checkout" class="btn-primary w-full text-center">Proceed to checkout</a>
+          <a href="/products" class="block text-center text-sm text-ink-soft hover:text-brand-600">Continue shopping</a>
+        </div>
+      </aside>
+    </div>
+  <% } %>
+</section>

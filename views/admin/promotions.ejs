@@ -1,0 +1,90 @@
+<%
+  var errs = errors || {};
+  function err(field) { return errs[field] ? '<p class="field-error">' + errs[field] + '</p>' : ''; }
+%>
+<div class="space-y-4">
+  <h2 class="text-lg font-semibold text-ink">Promotions</h2>
+
+  <div class="grid gap-6 lg:grid-cols-[340px_1fr]">
+    <!-- Create -->
+    <div class="card h-fit p-6">
+      <h3 class="text-base font-semibold text-ink">Create promotion</h3>
+      <form method="POST" action="/admin/promotions" class="mt-4 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div>
+          <label class="label" for="title">Title</label>
+          <input class="input" type="text" id="title" name="title" required />
+          <%- err('title') %>
+        </div>
+        <div>
+          <label class="label" for="description">Description</label>
+          <textarea class="input" id="description" name="description" rows="3"></textarea>
+          <%- err('description') %>
+        </div>
+        <div>
+          <label class="label" for="bannerImage">Banner image URL</label>
+          <input class="input" type="url" id="bannerImage" name="bannerImage" />
+          <%- err('bannerImage') %>
+        </div>
+        <div>
+          <label class="label" for="linkUrl">Link URL</label>
+          <input class="input" type="text" id="linkUrl" name="linkUrl" />
+          <%- err('linkUrl') %>
+        </div>
+        <div>
+          <label class="label" for="position">Position</label>
+          <input class="input" type="number" step="1" min="0" id="position" name="position" value="0" />
+          <%- err('position') %>
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="isActive" value="true" checked />
+          <span>Active</span>
+        </label>
+        <button class="btn-primary w-full" type="submit">Create promotion</button>
+      </form>
+    </div>
+
+    <!-- List -->
+    <div class="card overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="border-b text-left text-xs uppercase text-ink-soft">
+          <tr>
+            <th class="px-4 py-2 font-medium">Banner</th>
+            <th class="px-4 py-2 font-medium">Title</th>
+            <th class="px-4 py-2 text-right font-medium">Position</th>
+            <th class="px-4 py-2 font-medium">Status</th>
+            <th class="px-4 py-2 text-right font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% (promotions || []).forEach(function (p) { %>
+            <tr class="border-b border-stone-100 last:border-0">
+              <td class="px-4 py-3">
+                <% if (p.bannerImage) { %>
+                  <img src="<%= p.bannerImage %>" alt="<%= p.title %>" class="h-10 w-16 rounded object-cover" />
+                <% } else { %>
+                  <div class="flex h-10 w-16 items-center justify-center rounded bg-stone-100 text-stone-400" aria-hidden="true">📣</div>
+                <% } %>
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-medium text-ink"><%= p.title %></div>
+                <% if (p.linkUrl) { %><a href="<%= p.linkUrl %>" class="text-xs text-brand-600 hover:underline"><%= p.linkUrl %></a><% } %>
+              </td>
+              <td class="px-4 py-3 text-right text-ink-soft"><%= p.position %></td>
+              <td class="px-4 py-3"><span class="badge <%= p.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>"><%= p.isActive ? 'Active' : 'Inactive' %></span></td>
+              <td class="px-4 py-3 text-right">
+                <form method="POST" action="/admin/promotions/<%= p.id %>/delete" onsubmit="return confirm('Delete this promotion?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button class="btn-ghost px-2 py-1 text-xs text-red-600" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+          <% if (!promotions || !promotions.length) { %>
+            <tr><td colspan="5" class="px-4 py-6 text-center text-ink-soft">No promotions yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
