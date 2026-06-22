@@ -1,0 +1,76 @@
+<section class="relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-500 to-brand-700 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+    <div class="max-w-2xl">
+      <h1 class="font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">Beauty that begins with you</h1>
+      <p class="mt-5 max-w-xl text-lg text-brand-50">Discover curated skincare, makeup and fragrance from the brands you love — thoughtfully chosen to help you feel your best, every day.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/products" class="btn-primary !bg-white !text-brand-700 hover:!bg-brand-50">Shop all products</a>
+        <a href="/categories" class="btn-outline !border-white/70 !bg-transparent !text-white hover:!border-white hover:!text-white">Browse categories</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (categories && categories.length) { %>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <div class="flex items-end justify-between">
+      <h2 class="font-serif text-2xl font-semibold text-ink sm:text-3xl">Shop by category</h2>
+      <a href="/categories" class="btn-ghost text-sm">View all</a>
+    </div>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <% categories.slice(0, 8).forEach(function (cat) { %>
+        <a href="/products?category=<%= cat.slug %>" class="card group relative block aspect-[4/3] overflow-hidden">
+          <img src="<%= cat.imageUrl || 'https://placehold.co/600x450/fce7f3/db2777?text=' + encodeURIComponent(cat.name) %>" alt="<%= cat.name %>" loading="lazy"
+            class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></span>
+          <span class="absolute bottom-3 left-4 text-lg font-semibold text-white"><%= cat.name %></span>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+<% } %>
+
+<% if (featured && featured.length) { %>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <div class="flex items-end justify-between">
+      <h2 class="font-serif text-2xl font-semibold text-ink sm:text-3xl">Featured products</h2>
+      <a href="/products?featured=true" class="btn-ghost text-sm">See more</a>
+    </div>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <% featured.forEach(function (p) { %>
+        <%- include('../partials/product-card', { product: p }) %>
+      <% }); %>
+    </div>
+  </section>
+<% } %>
+
+<% if (newArrivals && newArrivals.length) { %>
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <div class="flex items-end justify-between">
+      <h2 class="font-serif text-2xl font-semibold text-ink sm:text-3xl">New arrivals</h2>
+      <a href="/products?sort=newest" class="btn-ghost text-sm">See more</a>
+    </div>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <% newArrivals.forEach(function (p) { %>
+        <%- include('../partials/product-card', { product: p }) %>
+      <% }); %>
+    </div>
+  </section>
+<% } %>
+
+<section class="border-t border-stone-200 bg-white">
+  <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3 sm:px-6">
+    <div class="flex items-start gap-3">
+      <svg class="h-8 w-8 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-6V7.5"/></svg>
+      <div><h3 class="font-semibold text-ink">Free UK delivery</h3><p class="text-sm text-ink-soft">On all orders over £50.</p></div>
+    </div>
+    <div class="flex items-start gap-3">
+      <svg class="h-8 w-8 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+      <div><h3 class="font-semibold text-ink">Secure checkout</h3><p class="text-sm text-ink-soft">Your data is encrypted and protected.</p></div>
+    </div>
+    <div class="flex items-start gap-3">
+      <svg class="h-8 w-8 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
+      <div><h3 class="font-semibold text-ink">Easy returns</h3><p class="text-sm text-ink-soft">30-day hassle-free returns.</p></div>
+    </div>
+  </div>
+</section>

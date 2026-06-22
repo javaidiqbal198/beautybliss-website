@@ -1,0 +1,14 @@
+<%
+  // expects: average (number), count (number, optional), size (optional)
+  var avg = typeof average !== 'undefined' ? average : 0;
+  var cnt = typeof count !== 'undefined' ? count : null;
+  var sz = typeof size !== 'undefined' ? size : 'h-4 w-4';
+%>
+<span class="inline-flex items-center gap-1" aria-label="Rated <%= avg.toFixed(1) %> out of 5">
+  <span class="flex">
+    <% for (var i = 1; i <= 5; i++) { %>
+      <svg class="<%= sz %> <%= i <= Math.round(avg) ? 'text-amber-400' : 'text-stone-300' %>" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.05 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.446a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.756 1.688-1.54 1.118l-3.366-2.446a1 1 0 0 0-1.176 0l-3.366 2.446c-.783.57-1.838-.196-1.539-1.118l1.286-3.957a1 1 0 0 0-.363-1.118L2.354 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69L9.05 2.927Z"/></svg>
+    <% } %>
+  </span>
+  <% if (cnt !== null) { %><span class="text-xs text-ink-soft">(<%= cnt %>)</span><% } %>
+</span>

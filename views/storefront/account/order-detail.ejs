@@ -1,0 +1,128 @@
+<%
+  function statusBadge(status) {
+    var s = (status || '').toUpperCase();
+    var map = {
+      PAID: 'bg-green-100 text-green-700', DELIVERED: 'bg-green-100 text-green-700',
+      PENDING: 'bg-amber-100 text-amber-700',
+      PROCESSING: 'bg-blue-100 text-blue-700', SHIPPED: 'bg-blue-100 text-blue-700',
+      CANCELLED: 'bg-red-100 text-red-700', REFUNDED: 'bg-red-100 text-red-700',
+    };
+    return map[s] || 'bg-stone-100 text-stone-700';
+  }
+  var steps = ['PENDING', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
+  var reached = {};
+  (order.events || []).forEach(function (ev) { reached[(ev.status || '').toUpperCase()] = true; });
+  var curStatus = (order.status || '').toUpperCase();
+  var curIndex = steps.indexOf(curStatus);
+  var ship = JSON.parse(order.shippingSnapshot || '{}');
+%>
+<section class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+  <% if (justPlaced) { %>
+    <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-5 text-green-800">
+      <p class="text-lg font-semibold">Thank you for your order! 🎉</p>
+      <p class="mt-1 text-sm">A confirmation email is on its way. Your order number is <strong><%= order.orderNumber %></strong>.</p>
+    </div>
+  <% } %>
+
+  <a href="/account/orders" class="text-sm text-ink-soft hover:text-brand-600">&larr; Back to orders</a>
+
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="font-serif text-2xl font-semibold text-ink">Order <%= order.orderNumber %></h1>
+      <p class="mt-1 text-sm text-ink-soft">Placed <%= new Date(order.createdAt).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+    </div>
+    <span class="badge <%= statusBadge(order.status) %>"><%= order.status %></span>
+  </div>
+
+  <% if (curStatus !== 'CANCELLED' && curStatus !== 'REFUNDED') { %>
+    <div class="card mt-6 p-6">
+      <ol class="flex items-center">
+        <% steps.forEach(function (step, i) {
+          var done = (curIndex >= 0 && i <= curIndex) || reached[step];
+        %>
+          <li class="flex flex-1 flex-col items-center text-center <%= i === steps.length - 1 ? 'flex-none' : '' %>">
+            <div class="flex w-full items-center">
+              <% if (i > 0) { %><span class="h-0.5 flex-1 <%= done ? 'bg-brand-500' : 'bg-stone-200' %>"></span><% } %>
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold <%= done ? 'bg-brand-600 text-white' : 'bg-stone-200 text-stone-500' %>"><%= i + 1 %></span>
+              <% if (i < steps.length - 1) { %><span class="h-0.5 flex-1 <%= (curIndex > i || reached[steps[i+1]]) ? 'bg-brand-500' : 'bg-stone-200' %>"></span><% } %>
+            </div>
+            <span class="mt-2 text-xs <%= done ? 'font-medium text-ink' : 'text-ink-soft' %>"><%= step.charAt(0) + step.slice(1).toLowerCase() %></span>
+          </li>
+        <% }); %>
+      </ol>
+      <% if (order.trackingNumber) { %>
+        <p class="mt-4 text-sm text-ink-soft">Tracking number: <span class="font-medium text-ink"><%= order.trackingNumber %></span></p>
+      <% } %>
+    </div>
+  <% } %>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+    <div class="card overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="border-b border-stone-200 text-left text-ink-soft">
+          <tr><th class="p-3 font-medium">Item</th><th class="p-3 font-medium">SKU</th><th class="p-3 text-right font-medium">Unit</th><th class="p-3 text-center font-medium">Qty</th><th class="p-3 text-right font-medium">Total</th></tr>
+        </thead>
+        <tbody>
+          <% (order.items || []).forEach(function (it) { %>
+            <tr class="border-b border-stone-100 last:border-0">
+              <td class="p-3 font-medium text-ink"><%= it.productName %></td>
+              <td class="p-3 text-ink-soft"><%= it.sku %></td>
+              <td class="p-3 text-right text-ink-soft"><%= formatMoney(it.unitPrice) %></td>
+              <td class="p-3 text-center text-ink-soft"><%= it.quantity %></td>
+              <td class="p-3 text-right font-medium text-ink"><%= formatMoney(it.lineTotal) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="space-y-6">
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-ink">Order summary</h2>
+        <dl class="mt-3 space-y-2 text-sm">
+          <div class="flex justify-between"><dt class="text-ink-soft">Subtotal</dt><dd class="font-medium text-ink"><%= formatMoney(order.subtotal) %></dd></div>
+          <% if (order.discountAmount && order.discountAmount > 0) { %>
+            <div class="flex justify-between text-green-600"><dt>Discount<%= order.discountCode ? ' (' + order.discountCode + ')' : '' %></dt><dd>−<%= formatMoney(order.discountAmount) %></dd></div>
+          <% } %>
+          <div class="flex justify-between"><dt class="text-ink-soft">Shipping</dt><dd class="font-medium text-ink"><%= order.shippingAmount === 0 ? 'FREE' : formatMoney(order.shippingAmount) %></dd></div>
+          <div class="flex justify-between"><dt class="text-ink-soft">VAT</dt><dd class="font-medium text-ink"><%= formatMoney(order.taxAmount) %></dd></div>
+          <div class="flex justify-between border-t border-stone-200 pt-2 text-base"><dt class="font-semibold text-ink">Total</dt><dd class="font-bold text-ink"><%= formatMoney(order.total) %></dd></div>
+        </dl>
+        <% if (order.payment) { %>
+          <p class="mt-3 border-t border-stone-200 pt-3 text-xs text-ink-soft">Paid via <%= order.payment.provider %> · <%= order.payment.status %></p>
+        <% } %>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-base font-semibold text-ink">Shipping address</h2>
+        <address class="mt-2 not-italic text-sm text-ink-soft">
+          <%= ship.fullName || order.customerName || '' %><br />
+          <% if (ship.line1) { %><%= ship.line1 %><br /><% } %>
+          <% if (ship.line2) { %><%= ship.line2 %><br /><% } %>
+          <% if (ship.city) { %><%= ship.city %><% if (ship.state) { %>, <%= ship.state %><% } %><br /><% } %>
+          <% if (ship.postalCode) { %><%= ship.postalCode %><br /><% } %>
+          <% if (ship.country) { %><%= ship.country %><% } %>
+          <% if (ship.phone) { %><br /><%= ship.phone %><% } %>
+        </address>
+      </div>
+
+      <% if (order.events && order.events.length) { %>
+        <div class="card p-6">
+          <h2 class="text-base font-semibold text-ink">History</h2>
+          <ol class="mt-3 space-y-3 text-sm">
+            <% order.events.forEach(function (ev) { %>
+              <li class="flex gap-3">
+                <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-500"></span>
+                <div>
+                  <p class="font-medium text-ink"><%= ev.status %></p>
+                  <% if (ev.message) { %><p class="text-ink-soft"><%= ev.message %></p><% } %>
+                  <time class="text-xs text-stone-400" datetime="<%= ev.createdAt %>"><%= new Date(ev.createdAt).toLocaleString('en-GB') %></time>
+                </div>
+              </li>
+            <% }); %>
+          </ol>
+        </div>
+      <% } %>
+    </aside>
+  </div>
+</section>

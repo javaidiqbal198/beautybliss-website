@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title><%= title ? title : 'Admin' %> | <%= appName %></title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💄</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+</head>
+<body class="min-h-screen bg-stone-100">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col bg-ink p-4 text-white lg:flex">
+      <a href="/admin" class="mb-6 flex items-center gap-2 px-2 text-lg font-bold">
+        <span aria-hidden="true">💄</span><span class="font-serif"><%= appName %></span>
+      </a>
+      <% function navlink(href, label) {
+        var active = currentPath === href || (href !== '/admin' && currentPath.indexOf(href) === 0);
+        return '<a href="' + href + '" class="admin-link ' + (active ? 'active' : '') + '">' + label + '</a>';
+      } %>
+      <nav class="flex flex-1 flex-col gap-1" aria-label="Admin">
+        <%- navlink('/admin', '📊 Dashboard') %>
+        <%- navlink('/admin/products', '🧴 Products') %>
+        <%- navlink('/admin/inventory', '📦 Inventory') %>
+        <%- navlink('/admin/categories', '🗂️ Categories') %>
+        <%- navlink('/admin/orders', '🧾 Orders') %>
+        <%- navlink('/admin/customers', '👥 Customers') %>
+        <%- navlink('/admin/discounts', '🏷️ Discounts') %>
+        <%- navlink('/admin/promotions', '📣 Promotions') %>
+        <%- navlink('/admin/reviews', '⭐ Reviews') %>
+        <%- navlink('/admin/analytics', '📈 Analytics') %>
+      </nav>
+      <div class="mt-auto border-t border-white/10 pt-3 text-sm">
+        <a href="/" class="admin-link">↩ View store</a>
+        <a href="/logout" class="admin-link text-red-300">Sign out</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex flex-1 flex-col lg:pl-60">
+      <header class="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 sm:px-6">
+        <h1 class="text-lg font-semibold text-ink"><%= title || 'Admin' %></h1>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="hidden text-ink-soft sm:inline"><%= currentUser ? currentUser.email : '' %></span>
+          <span class="badge bg-brand-100 text-brand-700">Admin</span>
+        </div>
+      </header>
+      <%- include('../partials/flash') %>
+      <main class="flex-1 p-4 sm:p-6"><%- body %></main>
+    </div>
+  </div>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

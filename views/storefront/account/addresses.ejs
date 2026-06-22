@@ -1,0 +1,110 @@
+<%
+  var e = errors || {};
+  var navItems = [
+    ['/account', 'Dashboard'],
+    ['/account/orders', 'Orders'],
+    ['/account/addresses', 'Addresses'],
+    ['/account/profile', 'Profile'],
+    ['/wishlist', 'Wishlist'],
+  ];
+%>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <h1 class="font-serif text-3xl font-semibold text-ink">My account</h1>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
+    <nav aria-label="Account navigation">
+      <ul class="space-y-1">
+        <% navItems.forEach(function (n) { %>
+          <li><a href="<%= n[0] %>" class="block rounded-lg px-3 py-2 text-sm font-medium <%= currentUrl === n[0] ? 'bg-brand-50 text-brand-700' : 'text-ink-soft hover:bg-stone-100' %>"><%= n[1] %></a></li>
+        <% }); %>
+        <li><a href="/logout" class="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft hover:bg-stone-100">Sign out</a></li>
+      </ul>
+    </nav>
+
+    <div class="space-y-8">
+      <div>
+        <h2 class="text-lg font-semibold text-ink">Saved addresses</h2>
+        <% if (!addresses || addresses.length === 0) { %>
+          <p class="mt-2 text-ink-soft">You don't have any saved addresses yet.</p>
+        <% } else { %>
+          <div class="mt-3 grid gap-4 sm:grid-cols-2">
+            <% addresses.forEach(function (a) { %>
+              <div class="card relative p-5">
+                <% if (a.isDefault) { %><span class="badge absolute right-4 top-4 bg-brand-100 text-brand-700">Default</span><% } %>
+                <% if (a.label) { %><p class="text-sm font-semibold text-ink"><%= a.label %></p><% } %>
+                <address class="mt-1 not-italic text-sm text-ink-soft">
+                  <%= a.fullName %><br />
+                  <%= a.line1 %><br />
+                  <% if (a.line2) { %><%= a.line2 %><br /><% } %>
+                  <%= a.city %><% if (a.state) { %>, <%= a.state %><% } %><br />
+                  <%= a.postalCode %><br />
+                  <%= a.country %>
+                  <% if (a.phone) { %><br /><%= a.phone %><% } %>
+                </address>
+                <form action="/account/addresses/<%= a.id %>/delete" method="post" class="mt-4">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn-ghost !px-2 text-sm text-red-600 hover:bg-red-50">Delete</button>
+                </form>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <form action="/account/addresses" method="post" class="card max-w-2xl space-y-4 p-6">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <h2 class="text-lg font-semibold text-ink">Add a new address</h2>
+        <div>
+          <label class="label" for="label">Label <span class="text-ink-soft">(e.g. Home, Work)</span></label>
+          <input id="label" type="text" name="label" class="input" />
+          <% if (e.label) { %><p class="field-error"><%= e.label %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="fullName">Full name</label>
+          <input id="fullName" type="text" name="fullName" autocomplete="name" class="input" required />
+          <% if (e.fullName) { %><p class="field-error"><%= e.fullName %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="line1">Address line 1</label>
+          <input id="line1" type="text" name="line1" autocomplete="address-line1" class="input" required />
+          <% if (e.line1) { %><p class="field-error"><%= e.line1 %></p><% } %>
+        </div>
+        <div>
+          <label class="label" for="line2">Address line 2 <span class="text-ink-soft">(optional)</span></label>
+          <input id="line2" type="text" name="line2" autocomplete="address-line2" class="input" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="city">City</label>
+            <input id="city" type="text" name="city" autocomplete="address-level2" class="input" required />
+            <% if (e.city) { %><p class="field-error"><%= e.city %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="state">County / State</label>
+            <input id="state" type="text" name="state" autocomplete="address-level1" class="input" />
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="postalCode">Postcode</label>
+            <input id="postalCode" type="text" name="postalCode" autocomplete="postal-code" class="input" required />
+            <% if (e.postalCode) { %><p class="field-error"><%= e.postalCode %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="country">Country</label>
+            <input id="country" type="text" name="country" value="United Kingdom" autocomplete="country-name" class="input" required />
+          </div>
+        </div>
+        <div>
+          <label class="label" for="addr-phone">Phone</label>
+          <input id="addr-phone" type="tel" name="phone" autocomplete="tel" class="input" />
+        </div>
+        <label class="flex items-center gap-2 text-sm text-ink">
+          <input type="checkbox" name="isDefault" value="true" class="rounded border-stone-300 text-brand-600 focus:ring-brand-500" />
+          Set as default address
+        </label>
+        <button type="submit" class="btn-primary">Save address</button>
+      </form>
+    </div>
+  </div>
+</section>

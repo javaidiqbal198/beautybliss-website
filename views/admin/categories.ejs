@@ -1,0 +1,96 @@
+<%
+  var errs = errors || {};
+  function err(field) { return errs[field] ? '<p class="field-error">' + errs[field] + '</p>' : ''; }
+%>
+<div class="space-y-4">
+  <h2 class="text-lg font-semibold text-ink">Categories</h2>
+
+  <div class="grid gap-6 lg:grid-cols-[340px_1fr]">
+    <!-- Add category -->
+    <div class="card h-fit p-6">
+      <h3 class="text-base font-semibold text-ink">Add category</h3>
+      <form method="POST" action="/admin/categories" class="mt-4 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div>
+          <label class="label" for="name">Name</label>
+          <input class="input" type="text" id="name" name="name" required />
+          <%- err('name') %>
+        </div>
+        <div>
+          <label class="label" for="description">Description</label>
+          <textarea class="input" id="description" name="description" rows="3"></textarea>
+          <%- err('description') %>
+        </div>
+        <div>
+          <label class="label" for="imageUrl">Image URL</label>
+          <input class="input" type="url" id="imageUrl" name="imageUrl" />
+          <%- err('imageUrl') %>
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="isActive" value="true" checked />
+          <span>Active</span>
+        </label>
+        <button class="btn-primary w-full" type="submit">Add category</button>
+      </form>
+    </div>
+
+    <!-- List -->
+    <div class="card overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="border-b text-left text-xs uppercase text-ink-soft">
+          <tr>
+            <th class="px-4 py-2 font-medium">Name</th>
+            <th class="px-4 py-2 font-medium">Slug</th>
+            <th class="px-4 py-2 text-right font-medium">Products</th>
+            <th class="px-4 py-2 font-medium">Status</th>
+            <th class="px-4 py-2 text-right font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% (categories || []).forEach(function (c) { %>
+            <tr class="border-b border-stone-100 last:border-0 align-top">
+              <td class="px-4 py-3 font-medium text-ink"><%= c.name %></td>
+              <td class="px-4 py-3 text-ink-soft"><%= c.slug %></td>
+              <td class="px-4 py-3 text-right text-ink-soft"><%= c._count ? c._count.products : 0 %></td>
+              <td class="px-4 py-3"><span class="badge <%= c.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>"><%= c.isActive ? 'Active' : 'Inactive' %></span></td>
+              <td class="px-4 py-3">
+                <div class="flex flex-col items-end gap-2">
+                  <details>
+                    <summary class="btn-outline cursor-pointer px-2 py-1 text-xs">Edit</summary>
+                    <form method="POST" action="/admin/categories/<%= c.id %>" class="mt-3 w-64 space-y-3 text-left">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <div>
+                        <label class="label" for="name-<%= c.id %>">Name</label>
+                        <input class="input" type="text" id="name-<%= c.id %>" name="name" value="<%= c.name %>" required />
+                      </div>
+                      <div>
+                        <label class="label" for="description-<%= c.id %>">Description</label>
+                        <textarea class="input" id="description-<%= c.id %>" name="description" rows="2"><%= c.description || '' %></textarea>
+                      </div>
+                      <div>
+                        <label class="label" for="imageUrl-<%= c.id %>">Image URL</label>
+                        <input class="input" type="url" id="imageUrl-<%= c.id %>" name="imageUrl" value="<%= c.imageUrl || '' %>" />
+                      </div>
+                      <label class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" name="isActive" value="true" <%= c.isActive ? 'checked' : '' %> />
+                        <span>Active</span>
+                      </label>
+                      <button class="btn-primary w-full px-2 py-1 text-xs" type="submit">Save</button>
+                    </form>
+                  </details>
+                  <form method="POST" action="/admin/categories/<%= c.id %>/delete" onsubmit="return confirm('Delete this category?')">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button class="btn-ghost px-2 py-1 text-xs text-red-600" type="submit">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+          <% if (!categories || !categories.length) { %>
+            <tr><td colspan="5" class="px-4 py-6 text-center text-ink-soft">No categories yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+<%
+  var navItems = [
+    ['/account', 'Dashboard'],
+    ['/account/orders', 'Orders'],
+    ['/account/addresses', 'Addresses'],
+    ['/account/profile', 'Profile'],
+    ['/wishlist', 'Wishlist'],
+  ];
+  function statusBadge(status) {
+    var s = (status || '').toUpperCase();
+    var map = {
+      PAID: 'bg-green-100 text-green-700', DELIVERED: 'bg-green-100 text-green-700',
+      PENDING: 'bg-amber-100 text-amber-700',
+      PROCESSING: 'bg-blue-100 text-blue-700', SHIPPED: 'bg-blue-100 text-blue-700',
+      CANCELLED: 'bg-red-100 text-red-700', REFUNDED: 'bg-red-100 text-red-700',
+    };
+    return map[s] || 'bg-stone-100 text-stone-700';
+  }
+  function itemCount(o) { return (o.items || []).reduce(function (n, it) { return n + (it.quantity || 1); }, 0); }
+%>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+  <h1 class="font-serif text-3xl font-semibold text-ink">My account</h1>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
+    <nav aria-label="Account navigation">
+      <ul class="space-y-1">
+        <% navItems.forEach(function (n) { %>
+          <li><a href="<%= n[0] %>" class="block rounded-lg px-3 py-2 text-sm font-medium <%= currentUrl === n[0] ? 'bg-brand-50 text-brand-700' : 'text-ink-soft hover:bg-stone-100' %>"><%= n[1] %></a></li>
+        <% }); %>
+        <li><a href="/logout" class="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft hover:bg-stone-100">Sign out</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="text-lg font-semibold text-ink">Your orders</h2>
+      <% if (!orders || orders.length === 0) { %>
+        <div class="card mt-3 flex flex-col items-center justify-center py-16 text-center">
+          <p class="font-semibold text-ink">No orders yet</p>
+          <p class="mt-1 text-ink-soft">When you place an order it will appear here.</p>
+          <a href="/products" class="btn-primary mt-5">Start shopping</a>
+        </div>
+      <% } else { %>
+        <div class="card mt-3 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="border-b border-stone-200 text-left text-ink-soft">
+              <tr><th class="p-3 font-medium">Order</th><th class="p-3 font-medium">Date</th><th class="p-3 font-medium">Items</th><th class="p-3 font-medium">Status</th><th class="p-3 text-right font-medium">Total</th></tr>
+            </thead>
+            <tbody>
+              <% orders.forEach(function (o) { %>
+                <tr class="border-b border-stone-100 last:border-0">
+                  <td class="p-3"><a href="/account/orders/<%= o.orderNumber %>" class="font-medium text-brand-600 hover:underline"><%= o.orderNumber %></a></td>
+                  <td class="p-3 text-ink-soft"><%= new Date(o.createdAt).toLocaleDateString('en-GB') %></td>
+                  <td class="p-3 text-ink-soft"><%= itemCount(o) %></td>
+                  <td class="p-3"><span class="badge <%= statusBadge(o.status) %>"><%= o.status %></span></td>
+                  <td class="p-3 text-right font-medium text-ink"><%= formatMoney(o.total) %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>

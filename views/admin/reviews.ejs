@@ -1,0 +1,87 @@
+<%
+  function statusBadge(s) {
+    s = (s || '').toUpperCase();
+    var map = {
+      APPROVED: 'bg-green-100 text-green-700',
+      PENDING: 'bg-amber-100 text-amber-700',
+      REJECTED: 'bg-red-100 text-red-700'
+    };
+    return map[s] || 'bg-stone-100 text-stone-700';
+  }
+  function stars(n) {
+    n = Number(n) || 0;
+    var out = '';
+    for (var i = 1; i <= 5; i++) { out += i <= n ? '★' : '☆'; }
+    return out;
+  }
+  var filters = ['', 'PENDING', 'APPROVED', 'REJECTED'];
+%>
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-lg font-semibold text-ink">Reviews</h2>
+    <nav class="flex flex-wrap gap-2 text-sm" aria-label="Filter reviews">
+      <% filters.forEach(function (f) {
+           var active = (status || '') === f;
+           var href = f ? ('/admin/reviews?status=' + f) : '/admin/reviews';
+      %>
+        <a href="<%= href %>" class="<%= active ? 'btn-primary' : 'btn-outline' %> px-3 py-1 text-xs"><%= f || 'All' %></a>
+      <% }); %>
+    </nav>
+  </div>
+
+  <div class="card overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="border-b text-left text-xs uppercase text-ink-soft">
+        <tr>
+          <th class="px-4 py-2 font-medium">Product</th>
+          <th class="px-4 py-2 font-medium">Reviewer</th>
+          <th class="px-4 py-2 font-medium">Rating</th>
+          <th class="px-4 py-2 font-medium">Review</th>
+          <th class="px-4 py-2 font-medium">Status</th>
+          <th class="px-4 py-2 text-right font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (reviews || []).forEach(function (r) { %>
+          <tr class="border-b border-stone-100 last:border-0 align-top">
+            <td class="px-4 py-3">
+              <a href="/products/<%= r.product.slug %>" class="font-medium text-brand-600 hover:underline"><%= r.product.name %></a>
+            </td>
+            <td class="px-4 py-3">
+              <div class="text-ink"><%= r.user.firstName %> <%= r.user.lastName %></div>
+              <div class="text-xs text-ink-soft"><%= r.user.email %></div>
+            </td>
+            <td class="px-4 py-3 text-amber-500" aria-label="<%= r.rating %> out of 5"><%= stars(r.rating) %></td>
+            <td class="px-4 py-3 max-w-xs">
+              <% if (r.title) { %><div class="font-medium text-ink"><%= r.title %></div><% } %>
+              <% if (r.body) { %><div class="text-ink-soft"><%= r.body %></div><% } %>
+              <div class="mt-1 text-xs text-stone-400"><%= new Date(r.createdAt).toLocaleDateString('en-GB') %></div>
+            </td>
+            <td class="px-4 py-3"><span class="badge <%= statusBadge(r.status) %>"><%= r.status %></span></td>
+            <td class="px-4 py-3">
+              <div class="flex items-center justify-end gap-2">
+                <form method="POST" action="/admin/reviews/<%= r.id %>/moderate">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="status" value="APPROVED" />
+                  <button class="btn-outline px-2 py-1 text-xs text-green-700" type="submit">Approve</button>
+                </form>
+                <form method="POST" action="/admin/reviews/<%= r.id %>/moderate">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="status" value="REJECTED" />
+                  <button class="btn-outline px-2 py-1 text-xs text-red-600" type="submit">Reject</button>
+                </form>
+                <form method="POST" action="/admin/reviews/<%= r.id %>/delete" onsubmit="return confirm('Delete this review?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button class="btn-ghost px-2 py-1 text-xs text-red-600" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+        <% if (!reviews || !reviews.length) { %>
+          <tr><td colspan="6" class="px-4 py-6 text-center text-ink-soft">No reviews found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

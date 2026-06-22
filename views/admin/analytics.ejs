@@ -1,0 +1,106 @@
+<div class="space-y-6">
+  <h2 class="text-lg font-semibold text-ink">Analytics</h2>
+
+  <!-- Stat cards -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card p-5">
+      <p class="text-xs uppercase tracking-wide text-ink-soft">Revenue</p>
+      <p class="mt-1 text-2xl font-bold text-ink"><%= formatMoney(summary.totalRevenue) %></p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs uppercase tracking-wide text-ink-soft">Orders</p>
+      <p class="mt-1 text-2xl font-bold text-ink"><%= summary.totalOrders %></p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs uppercase tracking-wide text-ink-soft">Customers</p>
+      <p class="mt-1 text-2xl font-bold text-ink"><%= summary.totalCustomers %></p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs uppercase tracking-wide text-ink-soft">Products</p>
+      <p class="mt-1 text-2xl font-bold text-ink"><%= summary.totalProducts %></p>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <!-- Revenue chart -->
+    <div class="card p-6">
+      <h3 class="text-base font-semibold text-ink">Revenue over time</h3>
+      <div class="mt-4 h-64"><canvas id="revenueChart"></canvas></div>
+    </div>
+
+    <!-- Status breakdown -->
+    <div class="card p-6">
+      <h3 class="text-base font-semibold text-ink">Orders by status</h3>
+      <div class="mt-4 h-64"><canvas id="statusChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Status list fallback -->
+  <div class="card p-6">
+    <h3 class="text-base font-semibold text-ink">Status counts</h3>
+    <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <% Object.keys(summary.statusCounts || {}).forEach(function (k) { %>
+        <li class="flex items-center justify-between border-b border-stone-100 py-1">
+          <span class="text-ink-soft"><%= k %></span>
+          <span class="font-medium text-ink"><%= summary.statusCounts[k] %></span>
+        </li>
+      <% }); %>
+    </ul>
+  </div>
+</div>
+
+<script>
+  window.__series = <%- JSON.stringify(summary.salesSeries || []) %>;
+  window.__statuses = <%- JSON.stringify(summary.statusCounts || {}) %>;
+</script>
+<script>
+  (function () {
+    if (!window.Chart) return;
+    var rev = document.getElementById('revenueChart');
+    if (rev) {
+      var series = window.__series || [];
+      new Chart(rev, {
+        type: 'line',
+        data: {
+          labels: series.map(function (p) { return p.date; }),
+          datasets: [{
+            label: 'Revenue',
+            data: series.map(function (p) { return (p.total || 0) / 100; }),
+            borderColor: '#db2777',
+            backgroundColor: 'rgba(219,39,119,0.1)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return '£' + v; } } } }
+        }
+      });
+    }
+    var st = document.getElementById('statusChart');
+    if (st) {
+      var counts = window.__statuses || {};
+      var labels = Object.keys(counts);
+      new Chart(st, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Orders',
+            data: labels.map(function (k) { return counts[k]; }),
+            backgroundColor: '#db2777'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+  })();
+</script>
